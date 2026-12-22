@@ -1,0 +1,123 @@
+# ListingMint — 1-second listings that sell
+
+A tiny, zero-backend seller toolkit for **Etsy · Shopify · Amazon**: write an SEO title, 13 Etsy tags, 5 benefit bullets, a full description, a meta description and a Pinterest/IG caption in one click — then audit an existing listing and check real platform fees and margins.
+
+Pure static HTML / CSS / ES modules. **No API, no CDN, no tracker, no build step.** Everything runs locally in the browser (and your saved listings live in `localStorage` only).
+
+**Live:** https://listingmint-seo.vercel.app/
+
+---
+
+## The 4 tabs
+
+### 1. Generator
+Input: **Product name**, **Platform**, **Category** (10), **Keywords (3–5)**, **Target buyer**, **Key benefit**, **Tone** (Warm & Story / Minimal Luxury / SEO Power / Gift Ready).
+
+Output, instantly (0 ms, 3 variations **A · Balanced / B · Benefit-led / C · Gift + SEO**):
+
+| Block | Rule enforced |
+| --- | --- |
+| SEO Title | Etsy ≤ 140 · Amazon ≤ 200 · Shopify ≤ 70 chars (meta title) |
+| 13 Etsy tags | each ≤ 20 chars, de-duplicated, no word repeated 3+ times, comma separated for 1-tap paste |
+| 5 benefit bullets | your key benefit + category highlights (rotates per variation) |
+| Full description | Hook → Features → Specs → Care & Shipping → FAQ → CTA |
+| SEO meta description | ≤ 160 chars, ends with a CTA |
+| Social caption | Pinterest / Instagram caption + hashtags |
+| SEO Quality Score | 0–100 with a 9-item checklist |
+
+Every block has a **1-tap copy** button (async Clipboard API + `execCommand` fallback), and the listing can be exported as **Markdown / CSV / TXT**.
+
+**SEO score weights (total 100):** title front-load 15 · title length 15 · tag length 15 · tag count 5 · duplicate words 10 · keyword coverage 10 · description sections 10 · meta length 10 · CTA 10.
+
+### 2. Tag Auditor
+Paste an existing product title and up to 13 tags. In one second you get red / yellow / green diagnostics per tag:
+
+- over-length tags (vs the 20-char Etsy limit)
+- duplicate tags (and which tag they repeat)
+- weak / generic keywords (`cute`, `gift`, single short words…)
+- empty tag slots (or too many tags)
+- words repeated across 3+ tags
+- title length against the selected platform limit (Etsy 140 / Shopify 70 / Amazon 200)
+- a **health score** and suggested tags derived from your title
+
+### 3. Profit Calculator
+Standard fee presets:
+
+| Platform | Fees modelled |
+| --- | --- |
+| Etsy | `$0.20` listing + `6.5%` transaction + `3% + $0.25` payment processing |
+| Shopify | `2.9% + $0.30` card processing |
+| Amazon | `15%` referral fee (editable) |
+
+Enter **Selling price / COGS / Shipping cost / Ad spend %** → instant **net profit per sale, profit margin %, break-even ROAS and the ROAS at your current ad spend**, plus a full line-by-line breakdown.
+
+- `Net profit = price − platform fees − COGS − shipping − ad spend`
+- `Break-even ROAS = price ÷ (price − fees − COGS − shipping)` (shown when pre-ad profit > 0)
+- Rates are standard as of 2026 — confirm the current rates in your seller dashboard.
+
+A lightweight promo banner links to the **SellerMargin Pro** Chrome extension and the **Goodpick Lab Bundle**.
+
+### 4. Saved & Pro
+- `localStorage` listing library: save, open (restores inputs + variation), copy tags, delete, export all as CSV (max 100 entries).
+- Free vs Pro plan overview (Pro: **$9 / month** or **$29 one-time lifetime** — bulk CSV generation, AI expansion slots coming soon). The Pro buttons read `CHECKOUT_URL` from `config.js`; while it is empty they show a **“Checkout opens soon”** toast. There is no fake checkout.
+
+---
+
+## Languages
+- First visit is **always English** (even on a Korean device), 0 Hangul in the shell.
+- The header `EN ▾` select switches the UI to **KO / JA** and remembers the choice in `localStorage`.
+- Generated listing copy itself is always English (for Etsy / Shopify / Amazon buyers).
+
+## Design
+- Crisp white `#FFFFFF`, slate ink `#0F172A`, emerald accent `#059669`, Etsy amber `#EA580C`.
+- Light + dark mode (header toggle, saved in `localStorage`, pre-paint script so there is no flash).
+- Mobile-first single column at 390×844; two-column **form | live preview** layout from ~1020px (desktop 1280×800).
+- Accessible tabs (`role=tablist`, arrow keys), 44px touch targets, visible focus rings, `aria-live` result regions.
+
+## PWA / SEO files
+`manifest.json` + 192/512/maskable icons + `sw.js` (precache, offline shell, network-first pages) + `og-image.png` (1200×630) + `favicon.svg` + `ads.txt` placeholder + `robots.txt` + `sitemap.xml` + `vercel.json` (clean URLs, cache headers, security headers).
+
+---
+
+## Local development
+
+```bash
+# any static server works (ES modules need http://, not file://)
+npm run serve            # python3 -m http.server 4173
+# → http://localhost:4173/
+
+npm test                 # node --test tests/*.test.mjs
+```
+
+No dependencies, no bundler.
+
+### Project layout
+
+```
+index.html          static shell (all UI strings carry data-i18n keys)
+styles.css          design tokens, components, dark theme, responsive
+config.js           CHECKOUT_URL placeholder (window.LISTINGMINT_CONFIG)
+js/engine.js        pure logic: generation, SEO evaluation, audit, profit math
+js/i18n.js          EN / KO / JA dictionary + tiny t() + applyI18n()
+js/app.js           DOM wiring, clipboard, exports, localStorage library
+tests/              node --test unit + static checks
+tools/              PIL scripts that generated icons and og-image.png
+icons/ og-image.png manifest.json sw.js ads.txt robots.txt sitemap.xml vercel.json
+```
+
+### Configuration (`config.js`)
+
+```js
+window.LISTINGMINT_CONFIG = {
+  CHECKOUT_URL: '', // paste a Gumroad / Lemon Squeezy / Stripe Payment Link to enable Pro buttons
+};
+```
+
+### Deploy
+Static site — import the repo in Vercel (preset **Other**, no build command, output directory `.`). `main` pushes auto-deploy.
+
+---
+
+## Privacy
+- No accounts, no analytics, no cookies, no network calls at runtime.
+- Saved listings and preferences (language, theme) are stored in the browser's `localStorage` and never leave the device.

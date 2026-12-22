@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ListingMint — 1-Second Listing Generator, Etsy SEO Tags &amp; Profit Calculator</title>
+  <meta name="description" content="Free seller toolkit for Etsy, Shopify and Amazon: instant SEO titles, 13 Etsy tags, benefit bullets, full descriptions, a tag auditor and a real-fee profit calculator. Works 100% in your browser.">
+  <meta name="theme-color" content="#059669">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="ListingMint">
+  <meta property="og:title" content="ListingMint — Listings that sell, in one second">
+  <meta property="og:description" content="Etsy · Shopify · Amazon seller toolkit: SEO title, 13 tags, description, tag audit and profit calculator — free, private, in your browser.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://listingmint-seo.vercel.app/">
+  <meta property="og:image" content="https://listingmint-seo.vercel.app/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://listingmint-seo.vercel.app/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="/styles.css">
+  <script>
+    try {
+      var lmTheme = localStorage.getItem('listingmint.theme');
+      if (lmTheme === 'dark') document.documentElement.dataset.theme = 'dark';
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="a11y.skip">Skip to content</a>
+
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <a class="brand" href="/" aria-label="ListingMint home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="32" height="32" fill="none">
+            <rect width="32" height="32" rx="9" fill="#059669"/>
+            <path d="M9.5 22c0-6.2 4.6-10.8 12.6-11.4-.3 7-4.6 11.4-11.4 11.4H9.5Z" fill="#fff"/>
+            <path d="M10 23.2c3.2-4.7 6.5-7.6 10.7-9.2" stroke="#059669" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <span class="brand-name">ListingMint</span>
+          <span class="brand-tag" data-i18n="brand.tag">Seller SEO &amp; profit toolkit</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <label class="lang-wrap">
+          <span class="sr-only" data-i18n="lang.label">Language</span>
+          <select id="langSelect" class="lang-select" aria-label="Language">
+            <option value="en">EN</option>
+            <option value="ko">KO</option>
+            <option value="ja">JA</option>
+          </select>
+          <svg class="lang-caret" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </label>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle dark mode" data-i18n-aria="theme.toggle">
+          <svg class="ico-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.2"/>
+            <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.5 1.5M17.1 17.1l1.5 1.5M18.6 5.4l-1.5 1.5M6.9 17.1l-1.5 1.5"/>
+          </svg>
+          <svg class="ico-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="wrap hero-in">
+      <p class="hero-badge"><span class="hero-dot" aria-hidden="true"></span><span data-i18n="hero.badge">Etsy · Shopify · Amazon seller toolkit</span></p>
+      <h1 class="hero-title" data-i18n="hero.title">Listings that sell — in one second.</h1>
+      <p class="hero-sub" data-i18n="hero.sub">Write an SEO title, 13 Etsy tags, a full description and real profit math in one click. Instant, private, and 100% in your browser.</p>
+      <div class="hero-points">
+        <span class="hero-point"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8.4 6.4 11.8 13 4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="hero.point1">0 ms — generated locally</span></span>
+        <span class="hero-point"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8.4 6.4 11.8 13 4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="hero.point2">13 tags — validated ≤ 20 chars</span></span>
+        <span class="hero-point"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8.4 6.4 11.8 13 4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="hero.point3">No sign-up · no tracking</span></span>
+      </div>
+    </div>
+  </section>
+
+  <nav class="tabs-wrap" aria-label="Tools">
+    <div class="wrap">
+      <div class="tabs" role="tablist" id="tablist">
+        <button class="tab is-active" type="button" role="tab" id="tab-generator" data-tab="generator" aria-controls="panel-generator" aria-selected="true">
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M13 2.5 5 13.4h5.4L9.6 21.5 18 10.6h-5.4L13 2.5Z" fill="currentColor"/></svg>
+          <span data-i18n="nav.generator">Generator</span>
+        </button>
+        <button class="tab" type="button" role="tab" id="tab-auditor" data-tab="auditor" aria-controls="panel-auditor" aria-selected="false" tabindex="-1">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="M15.6 15.6 21 21"/></svg>
+          <span data-i18n="nav.auditor">Tag Auditor</span>
+        </button>
+        <button class="tab" type="button" role="tab" id="tab-calc" data-tab="calc" aria-controls="panel-calc" aria-selected="false" tabindex="-1">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="5" y="2.8" width="14" height="18.4" rx="2.6"/><path d="M8.5 7h7M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01M8.5 15h.01M12 15h.01M15.5 15h.01M8.5 18.2h7"/></svg>
+          <span data-i18n="nav.calc">Profit Calc</span>
+        </button>
+        <button class="tab" type="button" role="tab" id="tab-saved" data-tab="saved" aria-controls="panel-saved" aria-selected="false" tabindex="-1">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.2h11a1 1 0 0 1 1 1v16.6l-6.5-4.2-6.5 4.2V4.2a1 1 0 0 1 1-1Z"/></svg>
+          <span data-i18n="nav.saved">Saved &amp; Pro</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main" class="wrap main">
+    <!-- ══════════════ GENERATOR ══════════════ -->
+    <section id="panel-generator" class="panel" role="tabpanel" aria-labelledby="tab-generator">
+      <div class="gen-grid">
+        <form id="genForm" class="card gen-form" novalidate autocomplete="off">
+          <div class="card-head">
+            <h2 class="card-title" data-i18n="gen.title">Listing generator</h2>
+            <p class="card-sub" data-i18n="gen.sub">Fill in the essentials — ListingMint writes the title, tags, bullets, description and meta for you.</p>
+          </div>
+
+          <div class="field">
+            <label for="productName" data-i18n="gen.productName">Product name</label>
+            <input id="productName" name="productName" type="text" maxlength="90" data-i18n-placeholder="gen.productNamePh" placeholder="e.g. Birth Flower Necklace">
+          </div>
+
+          <div class="field">
+            <span class="field-label" data-i18n="gen.platform">Platform</span>
+            <div class="seg" id="genPlatform" role="radiogroup" aria-label="Platform">
+              <button type="button" class="seg-btn is-active" data-platform="etsy" role="radio" aria-checked="true">Etsy</button>
+              <button type="button" class="seg-btn" data-platform="shopify" role="radio" aria-checked="false">Shopify</button>
+              <button type="button" class="seg-btn" data-platform="amazon" role="radio" aria-checked="false">Amazon</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="category" data-i18n="gen.category">Category</label>
+            <div class="select-wrap">
+              <select id="category" name="category"></select>
+              <svg class="select-caret" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="keywordInput" data-i18n="gen.keywords">Keywords (3–5)</label>
+            <div class="kw-box" id="kwBox">
+              <div class="kw-chips" id="kwChips"></div>
+              <input id="keywordInput" type="text" autocomplete="off" enterkeyhint="done" data-i18n-placeholder="gen.keywordsPh" aria-describedby="kwHint">
+            </div>
+            <div class="field-row">
+              <span class="hint" id="kwHint" data-i18n="gen.keywordsHint">Use 3–5 keywords. Press Enter or comma to add.</span>
+              <span class="kw-count" id="kwCount">0 / 5</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="buyer" data-i18n="gen.buyer">Target buyer</label>
+            <input id="buyer" name="buyer" type="text" maxlength="120" data-i18n-placeholder="gen.buyerPh" placeholder="e.g. women 25–45 shopping for meaningful gifts">
+          </div>
+
+          <div class="field">
+            <label for="benefit" data-i18n="gen.benefit">Key benefit</label>
+            <textarea id="benefit" name="benefit" rows="2" maxlength="260" data-i18n-placeholder="gen.benefitPh" placeholder="e.g. A dainty gold necklace hand-stamped with her family's birth flowers."></textarea>
+          </div>
+
+          <div class="field">
+            <span class="field-label" data-i18n="gen.tone">Tone</span>
+            <div class="tone-grid" id="genTone" role="radiogroup" aria-label="Tone">
+              <button type="button" class="tone-btn is-active" data-tone="warm" role="radio" aria-checked="true" data-i18n="tone.warm">Warm &amp; Story</button>
+              <button type="button" class="tone-btn" data-tone="luxury" role="radio" aria-checked="false" data-i18n="tone.luxury">Minimal Luxury</button>
+              <button type="button" class="tone-btn" data-tone="seo" role="radio" aria-checked="false" data-i18n="tone.seo">SEO Power</button>
+              <button type="button" class="tone-btn" data-tone="gift" role="radio" aria-checked="false" data-i18n="tone.gift">Gift Ready</button>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="genSubmit">
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13 2.5 5 13.4h5.4L9.6 21.5 18 10.6h-5.4L13 2.5Z" fill="currentColor"/></svg>
+              <span data-i18n="gen.generate">Generate listing</span>
+            </button>
+            <button type="button" class="btn btn-ghost" id="genSample" data-i18n="gen.sample">Load sample</button>
+            <button type="button" class="btn btn-ghost" id="genClear" data-i18n="gen.clear">Clear</button>
+          </div>
+        </form>
+
+        <div id="genResult" class="gen-result" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ══════════════ TAG AUDITOR ══════════════ -->
+    <section id="panel-auditor" class="panel" role="tabpanel" aria-labelledby="tab-auditor" hidden>
+      <div class="aud-grid">
+        <form id="audForm" class="card aud-form" novalidate autocomplete="off">
+          <div class="card-head">
+            <h2 class="card-title" data-i18n="aud.title">Tag auditor</h2>
+            <p class="card-sub" data-i18n="aud.sub">Paste a live listing and see — in one second — which tags are too long, duplicated, empty or too vague.</p>
+          </div>
+          <div class="field">
+            <label for="audTitle" data-i18n="aud.productTitle">Product title</label>
+            <input id="audTitle" type="text" maxlength="300" data-i18n-placeholder="aud.titlePh" placeholder="Paste your current listing title">
+          </div>
+          <div class="field">
+            <label for="audTags" data-i18n="aud.tags">Your 13 tags</label>
+            <textarea id="audTags" rows="5" spellcheck="false" data-i18n-placeholder="aud.tagsPh" placeholder="Paste tags separated by commas or new lines"></textarea>
+          </div>
+          <div class="field">
+            <span class="field-label" data-i18n="gen.platform">Platform</span>
+            <div class="seg" id="audPlatform" role="radiogroup" aria-label="Platform">
+              <button type="button" class="seg-btn is-active" data-platform="etsy" role="radio" aria-checked="true">Etsy</button>
+              <button type="button" class="seg-btn" data-platform="shopify" role="radio" aria-checked="false">Shopify</button>
+              <button type="button" class="seg-btn" data-platform="amazon" role="radio" aria-checked="false">Amazon</button>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="audSubmit">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="M15.6 15.6 21 21"/></svg>
+              <span data-i18n="aud.audit">Audit listing</span>
+            </button>
+            <button type="button" class="btn btn-ghost" id="audSample" data-i18n="aud.sample">Load sample</button>
+            <button type="button" class="btn btn-ghost" id="audClear" data-i18n="aud.clear">Clear</button>
+          </div>
+        </form>
+        <div id="audResult" class="aud-result" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ══════════════ PROFIT CALC ══════════════ -->
+    <section id="panel-calc" class="panel" role="tabpanel" aria-labelledby="tab-calc" hidden>
+      <div class="calc-grid">
+        <form id="calcForm" class="card calc-form" novalidate autocomplete="off">
+          <div class="card-head">
+            <h2 class="card-title" data-i18n="calc.title">Profit calculator</h2>
+            <p class="card-sub" data-i18n="calc.sub">Real platform fees, instant margins and the ROAS you need to break even.</p>
+          </div>
+          <div class="field">
+            <span class="field-label" data-i18n="gen.platform">Platform</span>
+            <div class="seg" id="calcPlatform" role="radiogroup" aria-label="Platform">
+              <button type="button" class="seg-btn is-active" data-platform="etsy" role="radio" aria-checked="true">Etsy</button>
+              <button type="button" class="seg-btn" data-platform="shopify" role="radio" aria-checked="false">Shopify</button>
+              <button type="button" class="seg-btn" data-platform="amazon" role="radio" aria-checked="false">Amazon</button>
+            </div>
+          </div>
+          <div class="field-grid">
+            <div class="field">
+              <label for="calcPrice" data-i18n="calc.sellingPrice">Selling price</label>
+              <div class="money-wrap"><span class="money-prefix">$</span><input id="calcPrice" type="number" inputmode="decimal" min="0" step="0.01" value="45"></div>
+            </div>
+            <div class="field">
+              <label for="calcCogs" data-i18n="calc.cogs">Product cost (COGS)</label>
+              <div class="money-wrap"><span class="money-prefix">$</span><input id="calcCogs" type="number" inputmode="decimal" min="0" step="0.01" value="8"></div>
+            </div>
+            <div class="field">
+              <label for="calcShipping" data-i18n="calc.shipping">Shipping cost</label>
+              <div class="money-wrap"><span class="money-prefix">$</span><input id="calcShipping" type="number" inputmode="decimal" min="0" step="0.01" value="4"></div>
+            </div>
+            <div class="field">
+              <label for="calcAdPct" data-i18n="calc.adPct">Ad spend (% of price)</label>
+              <div class="money-wrap"><span class="money-prefix">%</span><input id="calcAdPct" type="number" inputmode="decimal" min="0" step="1" value="10"></div>
+            </div>
+          </div>
+          <div class="field" id="calcReferralField" hidden>
+            <label for="calcReferral" data-i18n="calc.referral">Referral fee (%)</label>
+            <div class="money-wrap"><span class="money-prefix">%</span><input id="calcReferral" type="number" inputmode="decimal" min="0" step="0.1" value="15"></div>
+            <p class="hint" data-i18n="calc.amazonNote">Amazon referral fee — 15% default, or your category rate.</p>
+          </div>
+          <p class="hint calc-disclaimer" data-i18n="calc.disclaimer">Fee rates are standard as of 2026 — confirm current rates in your seller dashboard.</p>
+        </form>
+        <div id="calcResult" class="calc-result" aria-live="polite"></div>
+      </div>
+
+      <aside class="promo" id="promoBanner">
+        <div class="promo-copy">
+          <span class="promo-badge">Chrome extension</span>
+          <h3 class="promo-title" data-i18n="promo.title">SellerMargin Pro — Chrome extension</h3>
+          <p class="promo-desc" data-i18n="promo.desc">See live Etsy, Amazon &amp; Shopify profits on every product page. Bundle it with 4 seller extensions from Goodpick Lab.</p>
+        </div>
+        <div class="promo-actions">
+          <a class="btn btn-dark" id="promoLink1" href="https://goodpicklab.gumroad.com/l/seller-margin-pro" target="_blank" rel="noopener" data-i18n="promo.cta1">Get SellerMargin Pro</a>
+          <a class="btn btn-ghost" id="promoLink2" href="https://goodpicklab.gumroad.com/l/chrome-extension-bundle" target="_blank" rel="noopener" data-i18n="promo.cta2">Goodpick Lab Bundle</a>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ══════════════ SAVED & PRO ══════════════ -->
+    <section id="panel-saved" class="panel" role="tabpanel" aria-labelledby="tab-saved" hidden>
+      <div class="saved-grid">
+        <div class="card saved-card">
+          <div class="card-head card-head-row">
+            <div>
+              <h2 class="card-title" data-i18n="saved.library">Your listing library</h2>
+              <p class="card-sub" data-i18n="saved.sub">Saved listings stay in this browser’s local storage — private, instant, no account.</p>
+            </div>
+            <div class="saved-actions">
+              <span class="saved-count" id="savedCount">0 saved</span>
+              <button type="button" class="btn btn-ghost btn-sm" id="savedExport"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg><span data-i18n="saved.exportCsv">Export CSV</span></button>
+            </div>
+          </div>
+          <div id="savedList" class="saved-list"></div>
+        </div>
+
+        <div id="proPanel" class="pro-wrap">
+          <div class="pro-head">
+            <h2 class="card-title" data-i18n="pro.title">ListingMint Pro</h2>
+            <p class="card-sub" data-i18n="pro.sub">Free covers everything on this page, forever. Pro adds bulk workflows when you need them.</p>
+          </div>
+          <div class="pro-cards">
+            <div class="card pro-card pro-card-free">
+              <div class="pro-top">
+                <span class="pro-name" data-i18n="pro.freeName">Free</span>
+                <span class="pro-current" data-i18n="pro.current">Your plan</span>
+              </div>
+              <div class="pro-price"><span class="pro-amount" data-i18n="pro.freePrice">$0</span><span class="pro-per" data-i18n="pro.freePer">forever</span></div>
+              <ul class="pro-list">
+                <li data-i18n="pro.freeF1">Unlimited generations (local, instant)</li>
+                <li data-i18n="pro.freeF2">Tag auditor &amp; SEO score</li>
+                <li data-i18n="pro.freeF3">Profit calculator for 3 platforms</li>
+                <li data-i18n="pro.freeF4">Saved library in this browser</li>
+              </ul>
+            </div>
+            <div class="card pro-card pro-card-pro">
+              <div class="pro-top">
+                <span class="pro-name" data-i18n="pro.proName">Pro</span>
+              </div>
+              <div class="pro-price"><span class="pro-amount" data-i18n="pro.monthlyPrice">$9</span><span class="pro-per" data-i18n="pro.monthlyPer">/ month</span><span class="pro-or">or</span><span class="pro-amount" data-i18n="pro.lifetimePrice">$29</span><span class="pro-per" data-i18n="pro.lifetimePer">one-time · lifetime</span></div>
+              <ul class="pro-list">
+                <li data-i18n="pro.proF1">Bulk CSV generator — 50 listings at once</li>
+                <li data-i18n="pro.proF2">AI expansion slots (coming soon)</li>
+                <li data-i18n="pro.proF3">Advanced niche keyword packs</li>
+                <li data-i18n="pro.proF4">Priority email support</li>
+              </ul>
+              <div class="pro-ctas">
+                <button type="button" class="btn btn-primary pro-cta" data-plan="monthly" data-i18n="pro.ctaMonthly">Start Pro · $9/mo</button>
+                <button type="button" class="btn btn-ghost pro-cta" data-plan="lifetime" data-i18n="pro.ctaLifetime">Get lifetime · $29</button>
+              </div>
+            </div>
+          </div>
+          <p class="hint pro-note" data-i18n="pro.note">Prices in USD. No card required for the free tools.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-in">
+      <p class="footer-note" data-i18n="footer.note">ListingMint works 100% in your browser — no accounts, no trackers, no data leaves this device.</p>
+      <div class="footer-links">
+        <span class="footer-label" data-i18n="footer.more">More seller tools</span>
+        <a href="https://goodpicklab.gumroad.com/l/seller-margin-pro" target="_blank" rel="noopener" data-i18n="footer.link1">SellerMargin Pro</a>
+        <a href="https://goodpicklab.gumroad.com/l/chrome-extension-bundle" target="_blank" rel="noopener" data-i18n="footer.link2">Goodpick Lab Bundle</a>
+      </div>
+      <p class="footer-rights" data-i18n="footer.rights">ListingMint · Free seller SEO &amp; profit toolkit</p>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <noscript><p style="padding:24px;font-family:sans-serif">ListingMint needs JavaScript to run.</p></noscript>
+  <script src="/config.js"></script>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

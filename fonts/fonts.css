@@ -1,0 +1,4 @@
+/* ListingMint — self-hosted fonts (Inter for Latin, Pretendard for Korean; JP falls back to system CJK) */
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url('./Inter-400-normal.woff2') format('woff2');}
+@font-face{font-family:'Pretendard';font-style:normal;font-weight:400;font-display:swap;src:url('./Pretendard-Regular.otf') format('opentype');}
+@font-face{font-family:'Pretendard';font-style:normal;font-weight:700 900;font-display:swap;src:url('./Pretendard-Bold.otf') format('opentype');}

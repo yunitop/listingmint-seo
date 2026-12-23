@@ -59,7 +59,7 @@ A lightweight promo banner links to the **SellerMargin Pro** Chrome extension an
 
 ### 4. Saved & Pro
 - `localStorage` listing library: save, open (restores inputs + variation), copy tags, delete, export all as CSV (max 100 entries).
-- Free vs Pro plan overview (Pro: **$9 / month** or **$29 one-time lifetime** — bulk CSV generation, AI expansion slots coming soon). The Pro buttons read `CHECKOUT_URL` from `config.js`; while it is empty they show a **“Checkout opens soon”** toast. There is no fake checkout.
+- Free vs Pro plan overview (Pro: **$9 / month** or **$29 one-time lifetime** — bulk CSV generation, keyword packs and AI expansion slots are rolling out and included as they ship). The Pro buttons open the live Gumroad product pages from `config.js`: `CHECKOUT_URL_MONTHLY` (`https://goodpicklab.gumroad.com/l/listingmint-pro-monthly`) and `CHECKOUT_URL_LIFETIME` (`https://goodpicklab.gumroad.com/l/listingmint-pro-lifetime`); `CHECKOUT_URL` is an optional fallback. If a link is empty the button shows a **“Checkout opens soon”** toast.
 
 ---
 
@@ -109,7 +109,9 @@ icons/ og-image.png manifest.json sw.js ads.txt robots.txt sitemap.xml vercel.js
 
 ```js
 window.LISTINGMINT_CONFIG = {
-  CHECKOUT_URL: '', // paste a Gumroad / Lemon Squeezy / Stripe Payment Link to enable Pro buttons
+  CHECKOUT_URL_MONTHLY: 'https://goodpicklab.gumroad.com/l/listingmint-pro-monthly',
+  CHECKOUT_URL_LIFETIME: 'https://goodpicklab.gumroad.com/l/listingmint-pro-lifetime',
+  CHECKOUT_URL: '', // optional fallback link for both Pro buttons
 };
 ```
 

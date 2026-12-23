@@ -1,5 +1,5 @@
 /* ListingMint service worker — offline-ready shell, network-first for pages. */
-const CACHE = 'listingmint-v1';
+const CACHE = 'listingmint-v2';
 const ASSETS = [
   '/', '/index.html', '/styles.css', '/config.js', '/manifest.json', '/favicon.svg', '/og-image.png',
   '/fonts/fonts.css', '/fonts/Inter-400-normal.woff2', '/fonts/Pretendard-Regular.otf', '/fonts/Pretendard-Bold.otf',

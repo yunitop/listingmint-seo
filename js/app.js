@@ -8,7 +8,12 @@ import {
 } from './engine.js';
 
 const CFG = (typeof window !== 'undefined' && window.LISTINGMINT_CONFIG) || {};
-const CHECKOUT_URL = typeof CFG.CHECKOUT_URL === 'string' ? CFG.CHECKOUT_URL.trim() : '';
+const trimUrl = (v) => (typeof v === 'string' ? v.trim() : '');
+const CHECKOUT_URL = trimUrl(CFG.CHECKOUT_URL);
+const PRO_CHECKOUT_URLS = {
+  monthly: trimUrl(CFG.CHECKOUT_URL_MONTHLY),
+  lifetime: trimUrl(CFG.CHECKOUT_URL_LIFETIME),
+};
 
 const KEYS = {
   saved: 'listingmint.saved.v1',
@@ -1137,11 +1142,13 @@ function bindEvents() {
     }
   });
 
-  // Pro checkout
+  // Pro checkout — each plan button opens its own Gumroad product page
   $$('.pro-cta').forEach((btn) => {
     btn.addEventListener('click', () => {
-      if (CHECKOUT_URL) {
-        window.open(CHECKOUT_URL, '_blank', 'noopener');
+      const plan = btn.dataset.plan === 'lifetime' ? 'lifetime' : 'monthly';
+      const url = PRO_CHECKOUT_URLS[plan] || CHECKOUT_URL;
+      if (url) {
+        window.open(url, '_blank', 'noopener');
         return;
       }
       toast(t('pro.checkoutSoon'));

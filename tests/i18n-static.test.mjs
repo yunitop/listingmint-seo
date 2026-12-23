@@ -102,7 +102,9 @@ test('static shell is pure English (no Hangul) and carries no personal details',
   assert.match(html, /<title>ListingMint/);
   assert.match(html, /rel="manifest"/);
   assert.match(read('js/app.js'), /serviceWorker\.register\('\/sw\.js'\)/);
-  assert.match(read('config.js'), /CHECKOUT_URL:\s*''/);
+  const cfg = read('config.js');
+  assert.match(cfg, /CHECKOUT_URL_MONTHLY:\s*'https:\/\/goodpicklab\.gumroad\.com\/l\/listingmint-pro-monthly'/);
+  assert.match(cfg, /CHECKOUT_URL_LIFETIME:\s*'https:\/\/goodpicklab\.gumroad\.com\/l\/listingmint-pro-lifetime'/);
 });
 
 test('required PWA / SEO assets exist with real content', () => {

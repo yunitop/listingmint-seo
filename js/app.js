@@ -6,6 +6,15 @@ import {
   SAMPLE_INPUT, AUDIT_SAMPLE, DEFAULT_CALC, CALC_PLATFORMS,
   buildVariations, calcProfit, auditListing, round2, collapse,
 } from './engine.js';
+import {
+  FREE_BULK_ROWS, parseProductCsv, generateBulkRows, visibleBulkCount, bulkSummary,
+  bulkToEnrichedCsv, SAMPLE_BULK_CSV, bulkTemplateCsv,
+} from './bulk.js';
+import { KEYWORD_PACKS, getPack, isPackFree, packToGeneratorInput } from './packs.js';
+import {
+  PRO_PRODUCTS, VERIFY_URL, loadLicense, saveLicense, clearLicense,
+  maskLicenseKey, verifyListingmintProKey, licenseErrorKey,
+} from './license.js';
 
 const CFG = (typeof window !== 'undefined' && window.LISTINGMINT_CONFIG) || {};
 const trimUrl = (v) => (typeof v === 'string' ? v.trim() : '');
@@ -14,6 +23,11 @@ const PRO_CHECKOUT_URLS = {
   monthly: trimUrl(CFG.CHECKOUT_URL_MONTHLY),
   lifetime: trimUrl(CFG.CHECKOUT_URL_LIFETIME),
 };
+const PRO_PRODUCTS_CFG = [
+  { id: trimUrl(CFG.PRO_PRODUCT_ID_MONTHLY) || PRO_PRODUCTS[0].id, plan: 'monthly' },
+  { id: trimUrl(CFG.PRO_PRODUCT_ID_LIFETIME) || PRO_PRODUCTS[1].id, plan: 'lifetime' },
+];
+const PRO_VERIFY_URL = trimUrl(CFG.PRO_VERIFY_URL) || VERIFY_URL;
 
 const KEYS = {
   saved: 'listingmint.saved.v1',
@@ -21,7 +35,13 @@ const KEYS = {
   lang: 'listingmint.lang',
 };
 
-const TABS = ['generator', 'auditor', 'calc', 'saved'];
+const ls = {
+  getItem(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  setItem(k, v) { try { localStorage.setItem(k, v); } catch { /* ignore */ } },
+  removeItem(k) { try { localStorage.removeItem(k); } catch { /* ignore */ } },
+};
+
+const TABS = ['generator', 'auditor', 'calc', 'packs', 'bulk', 'saved'];
 const MAX_SAVED = 100;
 
 const state = {
@@ -42,6 +62,8 @@ const state = {
   aud: { platform: 'etsy', title: '', tagsText: '', result: null },
   calc: { ...DEFAULT_CALC },
   saved: [],
+  bulk: { results: null, error: '' },
+  licMsg: { text: '', kind: '' },
 };
 
 /* ───────── helpers ───────── */
@@ -181,6 +203,8 @@ function setTab(tab, opts = {}) {
     } catch { /* ignore */ }
   }
   if (tab === 'saved') renderSaved();
+  if (tab === 'packs') renderPacks();
+  if (tab === 'bulk') renderBulk();
 }
 
 /* ───────── generator: inputs ───────── */
@@ -962,6 +986,313 @@ function renderCalc() {
     </div>`;
 }
 
+/* ───────── Pro plan, license key & Pro tools ───────── */
+
+function currentLicense() {
+  return loadLicense(ls);
+}
+
+function setLicenseMsg(text, kind = '') {
+  state.licMsg = { text: text || '', kind };
+  const els = [document.getElementById('licenseMsg'), ...$$('[data-license-msg]')];
+  els.forEach((el) => {
+    if (!el) return;
+    el.textContent = state.licMsg.text;
+    el.dataset.kind = state.licMsg.kind;
+  });
+}
+
+function licenseFormHtml() {
+  return `
+    <form class="lic-form lic-form--inline" data-license-form novalidate autocomplete="off">
+      <input name="licenseKey" type="text" maxlength="80" spellcheck="false" autocapitalize="characters" aria-label="${esc(t('lic.keyLabel'))}" placeholder="${esc(t('lic.placeholder'))}">
+      <button type="submit" class="btn btn-primary btn-sm">${esc(t('lic.activate'))}</button>
+    </form>
+    <p class="hint lic-msg" data-license-msg data-kind="${esc(state.licMsg.kind)}">${esc(state.licMsg.text)}</p>`;
+}
+
+function lockBoxHtml({ title, sub }) {
+  return `
+    <div class="pro-lock-inner">
+      <div class="pro-lock-copy">
+        <h3 class="pro-lock-title">${esc(title)}</h3>
+        <p class="hint">${esc(sub)}</p>
+        <div class="pro-lock-ctas">
+          <button type="button" class="btn btn-primary btn-sm pro-cta" data-plan="monthly">${esc(t('pro.ctaMonthly'))}</button>
+          <button type="button" class="btn btn-ghost btn-sm pro-cta" data-plan="lifetime">${esc(t('pro.ctaLifetime'))}</button>
+        </div>
+      </div>
+      <div class="pro-lock-license">
+        <div class="pack-label">${esc(t('lic.haveKey'))}</div>
+        ${licenseFormHtml()}
+      </div>
+    </div>`;
+}
+
+function renderLicensePanel(license) {
+  const status = $('#licenseStatus');
+  const input = $('#licenseKeyInput');
+  const submit = $('#licenseSubmit');
+  const deact = $('#licenseDeactivate');
+  const freeBadge = $('#proCurrentFree');
+  const proBadge = $('#proCurrentPro');
+  if (freeBadge) freeBadge.hidden = license.active;
+  if (proBadge) proBadge.hidden = !license.active;
+  if (!status) return;
+  if (license.active) {
+    const planLabel = t(license.plan === 'lifetime' ? 'lic.planLifetime' : 'lic.planMonthly');
+    status.hidden = false;
+    status.innerHTML = `<span class="lic-dot" aria-hidden="true"></span><span>${esc(t('lic.activeStatus', { plan: planLabel, key: maskLicenseKey(license.key) }))}</span>`;
+    if (deact) deact.hidden = false;
+    if (input) input.disabled = true;
+    if (submit) submit.disabled = true;
+  } else {
+    status.hidden = true;
+    status.innerHTML = '';
+    if (deact) deact.hidden = true;
+    if (input) input.disabled = false;
+    if (submit) submit.disabled = false;
+  }
+}
+
+function renderProStrips(license) {
+  const planLabel = t(license.plan === 'lifetime' ? 'lic.planLifetime' : 'lic.planMonthly');
+  const activeHtml = `<span class="pro-strip-badge is-pro">✓ ${esc(t('pro.proName'))}</span><span class="pro-strip-text">${esc(t('lic.activeStatus', { plan: planLabel, key: maskLicenseKey(license.key) }))}</span>`;
+  const freeHtml = (note) => `<span class="pro-strip-badge">${esc(t('pro.freeName'))}</span><span class="pro-strip-text">${esc(note)}</span><button type="button" class="link-btn pro-strip-link" data-goto-license>${esc(t('lic.enterKey'))}</button>`;
+  const sets = [
+    ['packsStatus', license.active ? activeHtml : freeHtml(t('packs.freeSampleNote'))],
+    ['bulkStatus', license.active ? activeHtml : freeHtml(t('lic.freeNote'))],
+  ];
+  for (const [id, html] of sets) {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = html;
+  }
+}
+
+function renderPacks() {
+  const host = $('#packsGrid');
+  if (!host) return;
+  const license = currentLicense();
+  const isPro = license.active;
+  host.innerHTML = KEYWORD_PACKS.map((pack) => {
+    const unlocked = isPro || isPackFree(pack.id);
+    if (!unlocked) {
+      return `
+        <article class="card pack-card is-locked" data-pack="${esc(pack.id)}" data-locked="true">
+          <div class="pack-head">
+            <div>
+              <h3 class="pack-name">${esc(pack.name)}</h3>
+              <p class="pack-desc">${esc(pack.desc)}</p>
+            </div>
+            <span class="pill pill-warn">${esc(t('packs.lockedBadge'))}</span>
+          </div>
+          <p class="hint">${esc(t('packs.lockedTagsNote'))}</p>
+          <div class="tag-list pack-tags is-locked-preview" aria-hidden="true">
+            ${pack.tags.slice(0, 5).map((tg) => `<span class="tag">${esc(tg)}</span>`).join('')}
+          </div>
+          <div class="pack-actions">
+            <button type="button" class="btn btn-primary btn-sm" data-goto-license>${esc(t('lic.enterKey'))}</button>
+          </div>
+        </article>`;
+    }
+    const badge = isPackFree(pack.id) && !isPro ? t('packs.freeBadge') : t('packs.proBadge');
+    return `
+      <article class="card pack-card" data-pack="${esc(pack.id)}" data-locked="false">
+        <div class="pack-head">
+          <div>
+            <h3 class="pack-name">${esc(pack.name)}</h3>
+            <p class="pack-desc">${esc(pack.desc)}</p>
+          </div>
+          <span class="pill pill-ok">${esc(badge)}</span>
+        </div>
+        <div class="pack-stats">
+          <span>${esc(t('packs.tagsCount', { n: pack.tags.length }))}</span>
+          <span>${esc(t('packs.phrasesCount', { n: pack.longTail.length }))}</span>
+          <span>${esc(t('packs.hooksCount', { n: pack.hooks.length }))}</span>
+        </div>
+        <div class="pack-section">
+          <div class="pack-label">${esc(t('packs.tagsLabel'))}</div>
+          <div class="tag-list pack-tags" data-pack-tags>${pack.tags.map((tg) => `<span class="tag">${esc(tg)}<small>${tg.length}</small></span>`).join('')}</div>
+        </div>
+        <div class="pack-section pack-two-col">
+          <div>
+            <div class="pack-label">${esc(t('packs.longTailLabel'))}</div>
+            <ul class="pack-list" data-pack-longtail>${pack.longTail.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+          </div>
+          <div>
+            <div class="pack-label">${esc(t('packs.hooksLabel'))}</div>
+            <ul class="pack-list" data-pack-hooks>${pack.hooks.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+          </div>
+        </div>
+        <div class="pack-actions">
+          <button type="button" class="btn btn-primary btn-sm" data-pack-copy="${esc(pack.id)}">${ICONS.copy}<span>${esc(t('packs.copyTags'))}</span></button>
+          <button type="button" class="btn btn-ghost btn-sm" data-pack-send="${esc(pack.id)}">${esc(t('packs.sendToGenerator'))}</button>
+        </div>
+      </article>`;
+  }).join('');
+
+  const lock = $('#packsLock');
+  if (lock) {
+    lock.hidden = isPro;
+    lock.innerHTML = isPro ? '' : lockBoxHtml({
+      title: t('packs.unlockAllTitle', { n: KEYWORD_PACKS.length }),
+      sub: t('packs.unlockAllSub'),
+    });
+  }
+}
+
+function renderBulkLock(isPro) {
+  const lock = $('#bulkLock');
+  if (!lock) return;
+  lock.hidden = isPro;
+  lock.innerHTML = isPro ? '' : lockBoxHtml({ title: t('bulk.unlockTitle'), sub: t('bulk.statusPreview') });
+}
+
+function renderBulk() {
+  const host = $('#bulkResult');
+  if (!host) return;
+  const license = currentLicense();
+  const isPro = license.active;
+  const results = state.bulk.results;
+  const statusLine = $('#bulkStatusLine');
+  if (!results) {
+    const err = state.bulk.error === 'missingNameColumn' ? t('bulk.missingNameColumn') : t('bulk.empty');
+    host.innerHTML = `<div class="card res-empty">${esc(err)}</div>`;
+    if (statusLine) statusLine.textContent = '';
+    renderBulkLock(isPro);
+    return;
+  }
+  const sum = bulkSummary(results);
+  const visible = visibleBulkCount(results.length, isPro);
+  if (statusLine) statusLine.textContent = t('bulk.statusRows', { n: sum.total, ok: sum.ok });
+  const rows = results.slice(0, visible).map((r) => {
+    if (!r.ok) {
+      return `<tr class="is-error" data-bulk-row="${r.rowNumber}">
+        <td>${r.rowNumber}</td>
+        <td>${esc(r.input?.productName || '—')}</td>
+        <td>—</td><td>—</td><td>—</td><td>—</td>
+        <td><span class="pill pill-bad">${esc(t('bulk.errorRow'))}</span></td>
+      </tr>`;
+    }
+    const l = r.listing;
+    const scoreCls = l.score >= 90 ? 'pill-ok' : l.score >= 70 ? 'pill-warn' : 'pill-bad';
+    return `<tr data-bulk-row="${r.rowNumber}">
+      <td>${r.rowNumber}</td>
+      <td><strong>${esc(l.productName)}</strong><span class="bulk-cell-sub">${esc(PLATFORMS[l.platform]?.name || l.platform)}${r.input.price !== null ? ` · $${r.input.price}` : ''}</span></td>
+      <td>${esc(PLATFORMS[l.platform]?.name || l.platform)}</td>
+      <td><span class="pill ${scoreCls}">${l.score}</span></td>
+      <td class="bulk-title-cell">${esc(l.title)}</td>
+      <td><span class="bulk-tags-cell">${esc(l.tags.slice(0, 3).join(', '))}${l.tags.length > 3 ? ` +${l.tags.length - 3}` : ''}</span></td>
+      <td><span class="pill pill-ok">ok</span></td>
+    </tr>`;
+  }).join('');
+
+  host.innerHTML = `
+    <div class="card bulk-summary">
+      <div class="bulk-summary-chips">
+        <span class="pill">${esc(t('bulk.rowsCount', { n: sum.total }))}</span>
+        <span class="pill pill-ok">${esc(t('bulk.scoreLabel', { n: sum.avgScore }))}</span>
+        ${sum.failed ? `<span class="pill pill-bad">${esc(t('bulk.badRows', { n: sum.failed }))}</span>` : ''}
+      </div>
+      <button type="button" class="btn btn-primary btn-sm" id="bulkDownload" data-bulk-download data-locked="${isPro ? 'false' : 'true'}">${ICONS.download}<span>${esc(t(isPro ? 'bulk.download' : 'bulk.downloadLocked'))}</span></button>
+    </div>
+    <div class="card bulk-table-card">
+      <div class="bulk-table-scroll">
+        <table class="bulk-table" id="bulkTable">
+          <thead>
+            <tr>
+              <th scope="col">${esc(t('bulk.colNo'))}</th>
+              <th scope="col">${esc(t('bulk.colProduct'))}</th>
+              <th scope="col">${esc(t('bulk.colPlatform'))}</th>
+              <th scope="col">${esc(t('bulk.colScore'))}</th>
+              <th scope="col">${esc(t('bulk.colTitle'))}</th>
+              <th scope="col">${esc(t('bulk.colTags'))}</th>
+              <th scope="col">${esc(t('bulk.colStatus'))}</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+      ${results.length > visible ? `<p class="hint bulk-more-locked" data-bulk-more-locked>${esc(t('bulk.moreLocked', { n: results.length - visible }))}</p>` : ''}
+      <p class="hint bulk-preview-note">${esc(isPro ? t('bulk.statusPro', { n: sum.total }) : t('bulk.statusPreview'))}</p>
+    </div>`;
+
+  renderBulkLock(isPro);
+}
+
+function refreshProUi() {
+  const license = currentLicense();
+  renderLicensePanel(license);
+  renderProStrips(license);
+  renderPacks();
+  renderBulk();
+}
+
+async function activateLicense(rawKey) {
+  const key = String(rawKey || '').trim();
+  if (!key) {
+    setLicenseMsg(t('lic.errEmpty'), 'error');
+    return;
+  }
+  setLicenseMsg(t('lic.activating'), 'pending');
+  $$('[data-license-form] button[type="submit"], #licenseSubmit').forEach((b) => { b.disabled = true; });
+  const out = await verifyListingmintProKey(key, { products: PRO_PRODUCTS_CFG, verifyUrl: PRO_VERIFY_URL });
+  $$('[data-license-form] button[type="submit"], #licenseSubmit').forEach((b) => { b.disabled = false; });
+  if (out.ok) {
+    saveLicense(ls, out.license);
+    toast(t('lic.success'));
+    refreshProUi();
+    setLicenseMsg(t('lic.success'), 'ok');
+    return;
+  }
+  setLicenseMsg(t(licenseErrorKey(out.code)), 'error');
+}
+
+function deactivateLicense() {
+  clearLicense(ls);
+  toast(t('lic.deactivated'));
+  setLicenseMsg(t('lic.deactivated'), '');
+  refreshProUi();
+}
+
+function runBulk() {
+  const input = $('#bulkInput');
+  const text = input ? input.value : '';
+  if (!text.trim()) {
+    state.bulk.results = null;
+    state.bulk.error = 'empty';
+    toast(t('bulk.needInput'));
+    renderBulk();
+    return;
+  }
+  const parsed = parseProductCsv(text);
+  if (!parsed.ok) {
+    state.bulk.results = null;
+    state.bulk.error = parsed.code;
+    renderBulk();
+    toast(t(parsed.code === 'missingNameColumn' ? 'bulk.missingNameColumn' : 'bulk.needInput'));
+    return;
+  }
+  state.bulk.error = '';
+  state.bulk.results = generateBulkRows(parsed.rows);
+  renderBulk();
+}
+
+function downloadBulkCsv() {
+  const results = state.bulk.results;
+  if (!results || !results.length) return;
+  if (!currentLicense().active) {
+    toast(t('bulk.lockedToast'));
+    const lock = $('#bulkLock');
+    if (lock) lock.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    lock?.querySelector('input[name="licenseKey"]')?.focus({ preventScroll: true });
+    return;
+  }
+  const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  download(`listingmint-bulk-enriched-${stamp}.csv`, bulkToEnrichedCsv(results), 'text/csv;charset=utf-8');
+  toast(t('bulk.downloaded'));
+}
+
 /* ───────── events ───────── */
 
 function bindEvents() {
@@ -975,6 +1306,8 @@ function bindEvents() {
     renderAudResult();
     renderCalc();
     renderSaved();
+    state.licMsg = { text: '', kind: '' };
+    refreshProUi();
   });
   $('#themeToggle').addEventListener('click', toggleTheme);
 
@@ -1142,17 +1475,85 @@ function bindEvents() {
     }
   });
 
-  // Pro checkout — each plan button opens its own Gumroad product page
-  $$('.pro-cta').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const plan = btn.dataset.plan === 'lifetime' ? 'lifetime' : 'monthly';
+  // Pro checkout, license activation & Pro tool actions (delegated: panels re-render)
+  document.addEventListener('click', async (e) => {
+    const planBtn = e.target.closest('.pro-cta[data-plan]');
+    if (planBtn) {
+      const plan = planBtn.dataset.plan === 'lifetime' ? 'lifetime' : 'monthly';
       const url = PRO_CHECKOUT_URLS[plan] || CHECKOUT_URL;
-      if (url) {
-        window.open(url, '_blank', 'noopener');
-        return;
-      }
-      toast(t('pro.checkoutSoon'));
-    });
+      if (url) window.open(url, '_blank', 'noopener');
+      else toast(t('pro.checkoutSoon'));
+      return;
+    }
+    if (e.target.closest('[data-goto-license]')) {
+      setTab('saved');
+      const panel = $('#licensePanel');
+      if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      $('#licenseKeyInput')?.focus({ preventScroll: true });
+      return;
+    }
+    const packCopy = e.target.closest('[data-pack-copy]');
+    if (packCopy) {
+      const pack = getPack(packCopy.dataset.packCopy);
+      if (!pack) return;
+      const ok = await copyText(pack.tags.join(', '));
+      if (ok) toast(t('packs.copiedTags', { n: pack.tags.length }));
+      return;
+    }
+    const packSend = e.target.closest('[data-pack-send]');
+    if (packSend) {
+      const pack = getPack(packSend.dataset.packSend);
+      if (!pack) return;
+      const input = packToGeneratorInput(pack);
+      setGeneratorInputs(input, 'A');
+      generateFromForm({ silent: true });
+      setTab('generator');
+      window.scrollTo({ top: 0 });
+      toast(t('packs.sentToast'));
+      return;
+    }
+    const dl = e.target.closest('[data-bulk-download]');
+    if (dl) {
+      downloadBulkCsv();
+    }
+  });
+
+  document.addEventListener('submit', (e) => {
+    const form = e.target.closest('[data-license-form]');
+    if (!form) return;
+    e.preventDefault();
+    const input = form.querySelector('input[name="licenseKey"]');
+    activateLicense(input ? input.value : '');
+  });
+
+  $('#licenseDeactivate')?.addEventListener('click', deactivateLicense);
+
+  // Bulk CSV tab
+  $('#bulkRun')?.addEventListener('click', runBulk);
+  $('#bulkClear')?.addEventListener('click', () => {
+    $('#bulkInput').value = '';
+    state.bulk.results = null;
+    state.bulk.error = '';
+    renderBulk();
+  });
+  $('#bulkSample')?.addEventListener('click', () => {
+    $('#bulkInput').value = SAMPLE_BULK_CSV;
+    runBulk();
+  });
+  $('#bulkTemplate')?.addEventListener('click', () => {
+    download('listingmint-bulk-template.csv', '\uFEFF' + bulkTemplateCsv(), 'text/csv;charset=utf-8');
+    toast(t('bulk.templateDownloaded'));
+  });
+  $('#bulkFile')?.addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      $('#bulkInput').value = text;
+      toast(t('bulk.fileLoaded'));
+      runBulk();
+    } catch { /* ignore unreadable file */ }
+    e.target.value = '';
   });
 }
 
@@ -1179,9 +1580,10 @@ function init() {
   syncCalcInputs();
   renderCalc();
 
-  // Saved library.
+  // Saved library & Pro state.
   loadSaved();
   renderSaved();
+  refreshProUi();
 
   const hash = (location.hash || '').replace('#', '');
   setTab(TABS.includes(hash) ? hash : 'generator', { silent: true });

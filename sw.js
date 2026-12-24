@@ -1,9 +1,9 @@
 /* ListingMint service worker — offline-ready shell, network-first for pages. */
-const CACHE = 'listingmint-v2';
+const CACHE = 'listingmint-v3';
 const ASSETS = [
   '/', '/index.html', '/styles.css', '/config.js', '/manifest.json', '/favicon.svg', '/og-image.png',
   '/fonts/fonts.css', '/fonts/Inter-400-normal.woff2', '/fonts/Pretendard-Regular.otf', '/fonts/Pretendard-Bold.otf',
-  '/js/app.js', '/js/engine.js', '/js/i18n.js',
+  '/js/app.js', '/js/engine.js', '/js/i18n.js', '/js/bulk.js', '/js/packs.js', '/js/license.js',
   '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-512.png', '/icons/apple-touch-icon.png',
 ];
 

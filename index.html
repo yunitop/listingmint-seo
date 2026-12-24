@@ -101,6 +101,14 @@
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="5" y="2.8" width="14" height="18.4" rx="2.6"/><path d="M8.5 7h7M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01M8.5 15h.01M12 15h.01M15.5 15h.01M8.5 18.2h7"/></svg>
           <span data-i18n="nav.calc">Profit Calc</span>
         </button>
+        <button class="tab" type="button" role="tab" id="tab-packs" data-tab="packs" aria-controls="panel-packs" aria-selected="false" tabindex="-1">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>
+          <span data-i18n="nav.packs">Keyword Packs</span>
+        </button>
+        <button class="tab" type="button" role="tab" id="tab-bulk" data-tab="bulk" aria-controls="panel-bulk" aria-selected="false" tabindex="-1">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16M10 10v9"/></svg>
+          <span data-i18n="nav.bulk">Bulk CSV</span>
+        </button>
         <button class="tab" type="button" role="tab" id="tab-saved" data-tab="saved" aria-controls="panel-saved" aria-selected="false" tabindex="-1">
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.2h11a1 1 0 0 1 1 1v16.6l-6.5-4.2-6.5 4.2V4.2a1 1 0 0 1 1-1Z"/></svg>
           <span data-i18n="nav.saved">Saved &amp; Pro</span>
@@ -281,6 +289,49 @@
       </aside>
     </section>
 
+    <!-- ══════════════ KEYWORD PACKS ══════════════ -->
+    <section id="panel-packs" class="panel" role="tabpanel" aria-labelledby="tab-packs" hidden>
+      <div class="pro-strip" id="packsStatus"></div>
+      <div class="packs-lead">
+        <div>
+          <h2 class="card-title" data-i18n="packs.title">Niche keyword packs</h2>
+          <p class="card-sub" data-i18n="packs.sub">Curated English tag packs for top Etsy and Shopify niches — 20+ high-intent tags, long-tail phrases and title hooks per niche.</p>
+        </div>
+      </div>
+      <div class="packs-grid" id="packsGrid"></div>
+      <div class="pro-lock" id="packsLock"></div>
+    </section>
+
+    <!-- ══════════════ BULK CSV ══════════════ -->
+    <section id="panel-bulk" class="panel" role="tabpanel" aria-labelledby="tab-bulk" hidden>
+      <div class="pro-strip" id="bulkStatus"></div>
+      <div class="bulk-grid">
+        <div class="card bulk-input-card">
+          <div class="card-head">
+            <h2 class="card-title" data-i18n="bulk.title">Bulk CSV generator</h2>
+            <p class="card-sub" data-i18n="bulk.sub">Paste or upload a CSV of products — ListingMint writes an SEO title, tags, description and score for every row, then exports one enriched CSV.</p>
+          </div>
+          <div class="field">
+            <label for="bulkInput" data-i18n="bulk.inputLabel">Products CSV</label>
+            <textarea id="bulkInput" rows="9" spellcheck="false" data-i18n-placeholder="bulk.inputPh" placeholder="Paste CSV rows here — or load the sample template below."></textarea>
+            <p class="hint" data-i18n="bulk.colsNote">Columns: Title, Category, Target Audience, Key Materials/Features, Keywords, Price, Platform</p>
+          </div>
+          <div class="bulk-actions">
+            <button type="button" class="btn btn-primary" id="bulkRun"><span data-i18n="bulk.run">Generate preview</span></button>
+            <label class="btn btn-ghost bulk-upload"><span data-i18n="bulk.upload">Upload CSV</span><input type="file" id="bulkFile" accept=".csv,text/csv,text/plain" hidden></label>
+            <button type="button" class="btn btn-ghost" id="bulkSample" data-i18n="bulk.sample">Load sample CSV</button>
+            <button type="button" class="btn btn-ghost" id="bulkTemplate" data-i18n="bulk.template">Download template</button>
+            <button type="button" class="btn btn-ghost" id="bulkClear" data-i18n="bulk.clear">Clear</button>
+          </div>
+          <p class="hint" id="bulkStatusLine" role="status" aria-live="polite"></p>
+        </div>
+        <div class="bulk-result-wrap">
+          <div id="bulkResult" class="bulk-result" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="pro-lock" id="bulkLock"></div>
+    </section>
+
     <!-- ══════════════ SAVED & PRO ══════════════ -->
     <section id="panel-saved" class="panel" role="tabpanel" aria-labelledby="tab-saved" hidden>
       <div class="saved-grid">
@@ -307,7 +358,7 @@
             <div class="card pro-card pro-card-free">
               <div class="pro-top">
                 <span class="pro-name" data-i18n="pro.freeName">Free</span>
-                <span class="pro-current" data-i18n="pro.current">Your plan</span>
+                <span class="pro-current" id="proCurrentFree" data-i18n="pro.current">Your plan</span>
               </div>
               <div class="pro-price"><span class="pro-amount" data-i18n="pro.freePrice">$0</span><span class="pro-per" data-i18n="pro.freePer">forever</span></div>
               <ul class="pro-list">
@@ -320,6 +371,7 @@
             <div class="card pro-card pro-card-pro">
               <div class="pro-top">
                 <span class="pro-name" data-i18n="pro.proName">Pro</span>
+                <span class="pro-current" id="proCurrentPro" data-i18n="pro.current" hidden>Your plan</span>
               </div>
               <div class="pro-price"><span class="pro-amount" data-i18n="pro.monthlyPrice">$9</span><span class="pro-per" data-i18n="pro.monthlyPer">/ month</span><span class="pro-or">or</span><span class="pro-amount" data-i18n="pro.lifetimePrice">$29</span><span class="pro-per" data-i18n="pro.lifetimePer">one-time · lifetime</span></div>
               <ul class="pro-list">
@@ -335,6 +387,24 @@
             </div>
           </div>
           <p class="hint pro-note" data-i18n="pro.note">Prices in USD. No card required for the free tools.</p>
+
+          <div class="card lic-card" id="licensePanel">
+            <div class="card-head">
+              <h3 class="card-title" data-i18n="lic.title">Activate ListingMint Pro</h3>
+              <p class="card-sub" data-i18n="lic.sub">Enter the license key from your Gumroad receipt — monthly and lifetime keys both work.</p>
+            </div>
+            <div id="licenseStatus" class="lic-status" hidden></div>
+            <form id="licenseForm" class="lic-form" data-license-form novalidate autocomplete="off">
+              <label class="sr-only" for="licenseKeyInput" data-i18n="lic.keyLabel">License key</label>
+              <input id="licenseKeyInput" name="licenseKey" type="text" maxlength="80" spellcheck="false" autocapitalize="characters" data-i18n-placeholder="lic.placeholder" placeholder="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX">
+              <button type="submit" class="btn btn-primary" id="licenseSubmit" data-i18n="lic.activate">Activate</button>
+            </form>
+            <p class="hint lic-msg" id="licenseMsg" role="status" aria-live="polite"></p>
+            <div class="lic-foot">
+              <button type="button" class="btn btn-ghost btn-sm" id="licenseDeactivate" data-i18n="lic.deactivate" hidden>Deactivate</button>
+              <span class="hint" data-i18n="lic.secureNote">Keys are verified with Gumroad and stored only in this browser.</span>
+            </div>
+          </div>
         </div>
       </div>
     </section>
